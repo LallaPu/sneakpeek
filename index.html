@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>拉的易經占卜</title>
+<title>拉的易經占卜・線上金錢卦</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;600;900&display=swap" rel="stylesheet">
 <style>
@@ -188,25 +188,23 @@
     <div class="rules">
       <div class="rules-title">占卜規則</div>
       <p>一問一卦,一卦 <b>300 元</b>。一卦最多可設 <b>3 個選項</b>,讓答案更集中。</p>
-      <p class="eg">開放式問題，例:下個月的月卦、我的工作今年要注意什麼？</p>
-      <p class="eg">多選題，例:求職不知怎麼選 →「A公司適合我嗎/B公司適合我嗎/先休息一陣子適合我嗎」<br>感情曖昧不明 →「我主動出擊/等對方回覆/不適合就放棄這個人」</p>
+      <p class="eg">例:求職不知怎麼選 →「A公司適合我嗎/B公司適合我嗎/先休息一陣子適合我嗎」<br>感情曖昧不明 →「我主動出擊/等對方回覆/不適合就放棄這個人」</p>
       <p>收到費用與卦象後,<b>48 小時內</b>以 Email 寄出解卦訊息。解卦訊息保留 <b>兩週</b>,請提早下載,逾期不保留。</p>
     </div>
     <label for="q">你想問的事</label>
-    <p class="hint">開放式問題(如:下個月的運勢)不用分卦,填完可直接開始。</p>
-    <p class="hint">若是「選哪個比較好」的問題,再用下方選項分卦。</p>
-    <textarea id="q" placeholder="寫下你的問題吧！"></textarea>
-    <label>多個選項抉擇(選填,最多 3 個)</label>
+    <p class="hint">開放式問題(如:下個月的運勢)不用分卦,填完可直接開始。若是「選哪個比較好」的問題,再用下方選項分卦。</p>
+    <textarea id="q" placeholder="例:我目前的工作,下半年是否適合轉換跑道?"></textarea>
+    <label>選項(選填,最多 3 個)</label>
     <p class="hint">同一個問題若有幾條路在選,每個選項各擲一卦,合起來回答這一問。留空則整題只起一卦。</p>
     <div id="opts"></div>
     <button type="button" class="mini" id="btn-add-opt">+ 新增選項(最多 3 個)</button>
-    <label>付款與收件資訊</label>
+    <label>付款與收件資訊(皆為必填)</label>
     <p class="hint">解卦訊息將寄送至你的 Email。付款資訊供老師核對入帳,填寫後即完成預約。一問 300 元。</p>
-    <input type="text" id="payer" placeholder="付款人姓名或 LINE 暱稱(必填)">
-    <input type="email" id="email" placeholder="收件 Email(必填,解卦寄送用)" style="margin-top:8px">
+    <input type="text" id="payer" placeholder="付款人姓名或 LINE 暱稱">
+    <input type="email" id="email" placeholder="收件 Email(解卦寄送用)" style="margin-top:8px">
     <div class="pay-grid">
       <div><span class="mini-label">付款日期</span><input type="date" id="paydate"></div>
-      <div><span class="mini-label">付款金額</span><input type="number" id="amount" placeholder="300" min="0"></div>
+      <div><span class="mini-label">付款金額</span><input type="number" id="amount" placeholder="300" min="1"></div>
     </div>
     <button class="btn" id="btn-ask">開始占卜</button>
   </section>
@@ -364,17 +362,30 @@ $('btn-ask').onclick = () => {
   const email = $('email').value.trim();
   if(!email || !/^\S+@\S+\.\S+$/.test(email)){
     $('email').style.borderColor='var(--cinnabar)'; $('email').focus(); return; }
+  const payDate = $('paydate').value;
+  if(!payDate){ $('paydate').style.borderColor='var(--cinnabar)'; $('paydate').focus(); return; }
+  const amount = $('amount').value.trim();
+  if(!amount || Number(amount) <= 0){
+    $('amount').style.borderColor='var(--cinnabar)'; $('amount').focus(); return; }
   state.q = q;
   state.nick = payer;
   state.email = email;
-  state.payDate = $('paydate').value || "";
-  state.amount = $('amount').value.trim() || "";
+  state.payDate = payDate;
+  state.amount = amount;
   const labels = Array.from(document.querySelectorAll('#opts input'))
     .map(i=>i.value.trim()).filter(Boolean);
   castQueue = labels.length ? labels : [""];
   go('s-calm');
   startBreath();
 };
+
+// 付款日期不可選未來(以使用者當地時區為準);月份天數由日期選單原生把關
+(function(){
+  const t = new Date();
+  $('paydate').max = t.getFullYear() + "-"
+    + String(t.getMonth()+1).padStart(2,'0') + "-"
+    + String(t.getDate()).padStart(2,'0');
+})();
 
 /* ══════════ 第二幕:呼吸 ══════════ */
 function startBreath(){
@@ -574,6 +585,11 @@ function showResult(){
     wrap.appendChild(card);
   });
   go('s-result');
+  // 最後一卦卜完自動送出,不需客人動手
+  const bs = $('btn-send');
+  bs.disabled = true;
+  bs.textContent = "卦象送出中⋯";
+  setTimeout(sendToTeacher, 900);
 }
 
 function summaryText(){
@@ -626,15 +642,19 @@ $('btn-copy').onclick = async () => {
   }
 };
 
-$('btn-send').onclick = async () => {
+async function sendToTeacher(){
+  if(state.sent) return;
+  const bs = $('btn-send');
   if(!WEBHOOK_URL){
+    bs.disabled = true;
+    bs.textContent = "示範模式";
     $('done-msg').style.display='block';
     $('done-msg').innerHTML = "目前為示範模式,請點「複製起卦紀錄」貼給老師";
     $('btn-again').style.display='block';
     return;
   }
-  $('btn-send').disabled = true;
-  $('btn-send').textContent = "送出中⋯";
+  bs.disabled = true;
+  bs.textContent = "卦象送出中⋯";
   let img = "";
   try{ img = (await makeImage()).split(',')[1]; }catch(e){ /* 圖失敗仍照常送出 */ }
   try{
@@ -655,19 +675,22 @@ $('btn-send').onclick = async () => {
         summary: summaryText()
       })
     });
-    $('btn-send').textContent = "已收到你的提問";
+    state.sent = true;
+    bs.textContent = "已收到你的提問";
     $('done-msg').style.display='block';
     $('btn-again').style.display='block';
   }catch(e){
-    $('btn-send').disabled = false;
-    $('btn-send').textContent = "送出失敗,再試一次";
+    bs.disabled = false;
+    bs.textContent = "送出失敗,點此重試";
   }
-};
+}
+$('btn-send').onclick = sendToTeacher;
 
 /* ══════════ 再問一卦:清空本題,保留付款人資訊 ══════════ */
 $('btn-again').onclick = () => {
   state.casts = [];
   state.q = ""; state.id = ""; state.time = "";
+  state.sent = false;
   imgCache = null;
   $('q').value = "";
   $('opts').innerHTML = "";
@@ -683,7 +706,6 @@ $('btn-again').onclick = () => {
   go('s-ask');
   $('q').focus();
 };
-  
 </script>
 </body>
 </html>
