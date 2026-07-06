@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>拉的易經占卜・線上金錢卦</title>
+<title>拉的易經占卜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;600;900&display=swap" rel="stylesheet">
 <style>
@@ -188,13 +188,15 @@
     <div class="rules">
       <div class="rules-title">占卜規則</div>
       <p>一問一卦,一卦 <b>300 元</b>。一卦最多可設 <b>3 個選項</b>,讓答案更集中。</p>
-      <p class="eg">例:求職不知怎麼選 →「A公司適合我嗎/B公司適合我嗎/先休息一陣子適合我嗎」<br>感情曖昧不明 →「我主動出擊/等對方回覆/不適合就放棄這個人」</p>
+      <p class="eg">開放式問題，例:下個月的月卦、我的工作今年要注意什麼？</p>
+      <p class="eg">多選題，例:求職不知怎麼選 →「A公司適合我嗎/B公司適合我嗎/先休息一陣子適合我嗎」<br>感情曖昧不明 →「我主動出擊/等對方回覆/不適合就放棄這個人」</p>
       <p>收到費用與卦象後,<b>48 小時內</b>以 Email 寄出解卦訊息。解卦訊息保留 <b>兩週</b>,請提早下載,逾期不保留。</p>
     </div>
     <label for="q">你想問的事</label>
-    <p class="hint">開放式問題(如:下個月的運勢)不用分卦,填完可直接開始。若是「選哪個比較好」的問題,再用下方選項分卦。</p>
-    <textarea id="q" placeholder="例:我目前的工作,下半年是否適合轉換跑道?"></textarea>
-    <label>選項(選填,最多 3 個)</label>
+    <p class="hint">開放式問題(如:下個月的運勢)不用分卦,填完可直接開始。</p>
+    <p class="hint">若是「選哪個比較好」的問題,再用下方選項分卦。</p>
+    <textarea id="q" placeholder="寫下你的問題吧！"></textarea>
+    <label>多個選項抉擇(選填,最多 3 個)</label>
     <p class="hint">同一個問題若有幾條路在選,每個選項各擲一卦,合起來回答這一問。留空則整題只起一卦。</p>
     <div id="opts"></div>
     <button type="button" class="mini" id="btn-add-opt">+ 新增選項(最多 3 個)</button>
