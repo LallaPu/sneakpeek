@@ -32,6 +32,13 @@
   h1{font-weight:900;font-size:34px;letter-spacing:.12em;line-height:1.3}
   .lead{color:var(--muted);font-size:14px;line-height:2;margin-top:14px}
   .hint{color:#6d738f;font-size:12px;line-height:1.9;margin-top:6px}
+  .rules{margin-top:22px;border:1px solid var(--line);border-left:2px solid var(--bronze);
+    border-radius:4px;padding:16px 18px;background:rgba(43,49,73,.25)}
+  .rules-title{font-size:11px;letter-spacing:.4em;color:var(--bronze);margin-bottom:10px}
+  .rules p{font-size:13px;line-height:2;color:var(--paper);margin-top:8px}
+  .rules p:first-of-type{margin-top:0}
+  .rules b{color:var(--bronze-hi);font-weight:600}
+  .rules .eg{color:var(--muted);font-size:12px}
   .stage{display:none;animation:fadein .6s ease}
   .stage.on{display:block}
   @keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -53,9 +60,15 @@
 
   label{display:block;font-size:12px;letter-spacing:.3em;color:var(--muted);
     margin:22px 0 8px}
-  textarea,input[type=text]{width:100%;background:var(--surface);
+  textarea,input[type=text],input[type=email],input[type=number],input[type=date]{
+    width:100%;background:var(--surface);
     border:1px solid var(--line);border-radius:4px;color:var(--paper);
     font-family:inherit;font-size:15px;line-height:1.8;padding:12px 14px}
+  input[type=date]{color-scheme:dark}
+  .pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .pay-grid input{padding:10px 10px;font-size:14px}
+  .mini-label{display:block;font-size:11px;letter-spacing:.15em;color:var(--muted);
+    margin-bottom:5px}
   textarea{min-height:96px;resize:vertical}
   textarea:focus,input:focus{outline:none;border-color:var(--bronze)}
   .opt-row{display:flex;gap:8px;margin-top:8px;align-items:center}
@@ -172,14 +185,26 @@
     <div class="eyebrow">拉的易經占卜</div>
     <h1>一問<br>一卦</h1>
     <p class="lead">古人以三枚銅錢擲卦問事。此刻,請你靜下心,想一個最想問的問題——問得越具體,卦答得越清楚。</p>
+    <div class="rules">
+      <div class="rules-title">占卜規則</div>
+      <p>一問一卦,一卦 <b>300 元</b>。一卦最多可設 <b>3 個選項</b>,讓答案更集中。</p>
+      <p class="eg">例:求職不知怎麼選 →「A公司適合我嗎/B公司適合我嗎/先休息一陣子適合我嗎」<br>感情曖昧不明 →「我主動出擊/等對方回覆/不適合就放棄這個人」</p>
+      <p>收到費用與卦象後,<b>48 小時內</b>以 Email 寄出解卦訊息。解卦訊息保留 <b>兩週</b>,請提早下載,逾期不保留。</p>
+    </div>
     <label for="q">你想問的事</label>
     <textarea id="q" placeholder="例:我目前的工作,下半年是否適合轉換跑道?"></textarea>
-    <label>一事多卦(選填)</label>
-    <p class="hint">若問題有多個選項,可分別起卦。例:比較兩份工作,新增「若選擇A公司」「若選擇B公司」兩卦。留空則只起一卦。</p>
+    <label>選項(選填,最多 3 個)</label>
+    <p class="hint">同一個問題若有幾條路在選,每個選項各擲一卦,合起來回答這一問。留空則整題只起一卦。</p>
     <div id="opts"></div>
-    <button type="button" class="mini" id="btn-add-opt">+ 新增分卦</button>
-    <label for="nick">你的暱稱或 LINE 名稱</label>
-    <input type="text" id="nick" placeholder="讓老師知道這是你的卦">
+    <button type="button" class="mini" id="btn-add-opt">+ 新增選項(最多 3 個)</button>
+    <label>付款與收件資訊</label>
+    <p class="hint">解卦訊息將寄送至你的 Email。付款資訊供老師核對入帳,填寫後即完成預約。一問 300 元。</p>
+    <input type="text" id="payer" placeholder="付款人姓名或 LINE 暱稱(必填)">
+    <input type="email" id="email" placeholder="收件 Email(必填,解卦寄送用)" style="margin-top:8px">
+    <div class="pay-grid">
+      <div><span class="mini-label">付款日期</span><input type="date" id="paydate"></div>
+      <div><span class="mini-label">付款金額</span><input type="number" id="amount" placeholder="300" min="0"></div>
+    </div>
     <button class="btn" id="btn-ask">開始靜心</button>
   </section>
 
@@ -222,13 +247,16 @@
     <div id="cards"></div>
     <p class="note">卦已成。本卦示事之現況,變卦示其走向與轉機,二者合觀方成占斷。老師將親自為你排卦解讀,並於約定時間內回覆到你的 LINE。占斷呈現的是每條路的樣貌——我們只做占斷,選擇始終在你手上。</p>
     <button class="btn" id="btn-send">送出卦象給老師</button>
+    <button class="btn ghost" id="btn-img">下載卦象圖</button>
     <button class="btn ghost" id="btn-copy">複製起卦紀錄</button>
     <div class="done-msg" id="done-msg">已送出 ✦ 老師收到後會盡快為你解卦<br>也可以截圖此頁面留存</div>
+    <button class="btn ghost" id="btn-again" style="display:none">再問一卦</button>
   </section>
 
   <footer>命運瞄一眼 @sneakpeek_iyd</footer>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script>
 /* ══════════ 設定 ══════════ */
 /* 部署好 Apps Script Web App 後,把網址貼在這裡。留空 = 示範模式(僅提供複製) */
@@ -305,24 +333,39 @@ function resetStack(){
 resetStack();
 
 /* ══════════ 分卦選項 ══════════ */
+const MAX_OPTS = 3;
+function updateOptBtn(){
+  const n = document.querySelectorAll('#opts .opt-row').length;
+  $('btn-add-opt').style.display = n >= MAX_OPTS ? 'none' : '';
+}
 $('btn-add-opt').onclick = () => {
   const n = document.querySelectorAll('#opts .opt-row').length;
-  const letter = String.fromCharCode(65 + (n % 26)); // A, B, C, ...
+  if(n >= MAX_OPTS) return;
+  const letter = String.fromCharCode(65 + (n % 26)); // A, B, C
   const row = document.createElement('div');
   row.className = 'opt-row';
-  row.innerHTML = '<input type="text" placeholder="例:若選擇 '+letter+' 公司">'+
+  row.innerHTML = '<input type="text" placeholder="例:'+letter+' 公司適合我嗎">'+
                   '<button type="button" class="opt-del" aria-label="移除">✕</button>';
-  row.querySelector('.opt-del').onclick = ()=>row.remove();
+  row.querySelector('.opt-del').onclick = ()=>{ row.remove(); updateOptBtn(); };
   $('opts').appendChild(row);
+  updateOptBtn();
   row.querySelector('input').focus();
 };
 
 /* ══════════ 第一幕 ══════════ */
 $('btn-ask').onclick = () => {
   const q = $('q').value.trim();
-  if(!q){ $('q').style.borderColor='var(--cinnabar)'; $('q').focus(); return; }
+  if(!q){ $('q').style.borderColor = 'var(--cinnabar)'; $('q').focus(); return; }
+  const payer = $('payer').value.trim();
+  if(!payer){ $('payer').style.borderColor='var(--cinnabar)'; $('payer').focus(); return; }
+  const email = $('email').value.trim();
+  if(!email || !/^\S+@\S+\.\S+$/.test(email)){
+    $('email').style.borderColor='var(--cinnabar)'; $('email').focus(); return; }
   state.q = q;
-  state.nick = $('nick').value.trim() || "未留名";
+  state.nick = payer;
+  state.email = email;
+  state.payDate = $('paydate').value || "";
+  state.amount = $('amount').value.trim() || "";
   const labels = Array.from(document.querySelectorAll('#opts input'))
     .map(i=>i.value.trim()).filter(Boolean);
   castQueue = labels.length ? labels : [""];
@@ -533,7 +576,9 @@ function showResult(){
 function summaryText(){
   let out = "【線上金錢卦・起卦紀錄】\n"
     +"編號:"+state.id+"\n時間:"+state.time+"\n"
-    +"暱稱:"+state.nick+"\n主問:"+state.q+"\n";
+    +"付款人:"+state.nick+"\nEmail:"+state.email+"\n"
+    +"付款日期:"+(state.payDate||"未填")+"|金額:"+(state.amount||"未填")+"\n"
+    +"主問:"+state.q+"\n";
   state.casts.forEach((c,ci)=>{
     if(state.casts.length>1 || c.label)
       out += "\n── 第"+CN[ci]+"卦"+(c.label?":"+c.label:"")+" ──\n";
@@ -546,6 +591,28 @@ function summaryText(){
   });
   return out.trimEnd();
 }
+
+/* ══════════ 卦象圖 ══════════ */
+let imgCache = null;
+async function makeImage(){
+  if(imgCache) return imgCache;
+  const canvas = await html2canvas($('cards'), {backgroundColor:'#131622', scale:2});
+  imgCache = canvas.toDataURL('image/png');
+  return imgCache;
+}
+$('btn-img').onclick = async () => {
+  $('btn-img').textContent = "產生中⋯";
+  try{
+    const url = await makeImage();
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = (state.id||"卦象") + ".png";
+    a.click();
+    $('btn-img').textContent = "已下載 ✦ 卦象圖";
+  }catch(e){
+    $('btn-img').textContent = "下載失敗,請改用截圖";
+  }
+};
 
 $('btn-copy').onclick = async () => {
   try{
@@ -560,16 +627,21 @@ $('btn-send').onclick = async () => {
   if(!WEBHOOK_URL){
     $('done-msg').style.display='block';
     $('done-msg').innerHTML = "目前為示範模式,請點「複製起卦紀錄」貼給老師";
+    $('btn-again').style.display='block';
     return;
   }
   $('btn-send').disabled = true;
   $('btn-send').textContent = "送出中⋯";
+  let img = "";
+  try{ img = (await makeImage()).split(',')[1]; }catch(e){ /* 圖失敗仍照常送出 */ }
   try{
     await fetch(WEBHOOK_URL,{
       method:'POST', mode:'no-cors',
       headers:{'Content-Type':'text/plain'},
       body: JSON.stringify({
         id:state.id, time:state.time, nick:state.nick, question:state.q,
+        email:state.email, payDate:state.payDate, amount:state.amount, qty:"1",
+        img: img,
         casts: state.casts.map(c=>({
           label:c.label, lines:c.lines, tosses:c.tosses,
           forced: c.forced===null ? "" : (c.forced+1),
@@ -582,10 +654,31 @@ $('btn-send').onclick = async () => {
     });
     $('btn-send').textContent = "已送出";
     $('done-msg').style.display='block';
+    $('btn-again').style.display='block';
   }catch(e){
     $('btn-send').disabled = false;
     $('btn-send').textContent = "送出失敗,再試一次";
   }
+};
+
+/* ══════════ 再問一卦:清空本題,保留付款人資訊 ══════════ */
+$('btn-again').onclick = () => {
+  state.casts = [];
+  state.q = ""; state.id = ""; state.time = "";
+  imgCache = null;
+  $('q').value = "";
+  $('opts').innerHTML = "";
+  updateOptBtn();
+  $('cards').innerHTML = "";
+  $('done-msg').style.display = 'none';
+  $('btn-again').style.display = 'none';
+  $('btn-send').disabled = false;
+  $('btn-send').textContent = "送出卦象給老師";
+  $('btn-img').textContent = "下載卦象圖";
+  $('btn-copy').textContent = "複製起卦紀錄";
+  resetStack();
+  go('s-ask');
+  $('q').focus();
 };
 </script>
 </body>
