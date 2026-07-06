@@ -17,7 +17,6 @@
     --bronze-hi:#eed7a4;
     --cinnabar:#b8392f;
   }
-  
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{background:var(--ink);color:var(--paper);
     font-family:'Noto Serif TC','Songti TC','PMingLiU',serif;
@@ -32,7 +31,7 @@
     text-transform:uppercase;margin-bottom:14px}
   h1{font-weight:900;font-size:34px;letter-spacing:.12em;line-height:1.3}
   .lead{color:var(--muted);font-size:14px;line-height:2;margin-top:14px}
-  .hint{color:#6d738f;font-size:12px;line-height:1.9;margin-top:6px}
+  .hint{color:#6d738f;font-size:13px;line-height:1.9;margin-top:6px}
   .rules{margin-top:22px;border:1px solid var(--line);border-left:2px solid var(--bronze);
     border-radius:4px;padding:16px 18px;background:rgba(43,49,73,.25)}
   .rules-title{font-size:11px;letter-spacing:.4em;color:var(--bronze);margin-bottom:10px}
@@ -193,6 +192,7 @@
       <p>收到費用與卦象後,<b>48 小時內</b>以 Email 寄出解卦訊息。解卦訊息保留 <b>兩週</b>,請提早下載,逾期不保留。</p>
     </div>
     <label for="q">你想問的事</label>
+    <p class="hint">開放式問題(如:下個月的運勢)不用分卦,填完可直接開始。若是「選哪個比較好」的問題,再用下方選項分卦。</p>
     <textarea id="q" placeholder="例:我目前的工作,下半年是否適合轉換跑道?"></textarea>
     <label>選項(選填,最多 3 個)</label>
     <p class="hint">同一個問題若有幾條路在選,每個選項各擲一卦,合起來回答這一問。留空則整題只起一卦。</p>
@@ -206,7 +206,7 @@
       <div><span class="mini-label">付款日期</span><input type="date" id="paydate"></div>
       <div><span class="mini-label">付款金額</span><input type="number" id="amount" placeholder="300" min="0"></div>
     </div>
-    <button class="btn" id="btn-ask">開始靜心</button>
+    <button class="btn" id="btn-ask">開始占卜</button>
   </section>
 
   <!-- 第二幕:靜 -->
@@ -246,12 +246,12 @@
   <section class="stage" id="s-result">
     <div class="eyebrow">卦成</div>
     <div id="cards"></div>
-    <p class="note">卦已成。本卦示事之現況,變卦示其走向與轉機,二者合觀方成占斷。老師將親自為你排卦解讀,並於約定時間內回覆到你的 LINE。占斷呈現的是每條路的樣貌——我們只做占斷,選擇始終在你手上。</p>
+    <p class="note">卦已成。本卦示事之現況,變卦示其走向與轉機,二者合觀方成占斷。老師將親自為你排卦解讀,並於 48 小時內以 Email 寄出解卦訊息。占斷呈現的是每條路的樣貌——我們只做占斷,選擇始終在你手上。</p>
     <button class="btn" id="btn-send">送出卦象給老師</button>
     <button class="btn ghost" id="btn-img">下載卦象圖</button>
     <button class="btn ghost" id="btn-copy">複製起卦紀錄</button>
-    <div class="done-msg" id="done-msg">已送出 ✦ 老師收到後會盡快為你解卦<br>也可以截圖此頁面留存</div>
-    <button class="btn ghost" id="btn-again" style="display:none">再問一卦</button>
+    <div class="done-msg" id="done-msg">已收到你的提問 ✦ 卦象副本已寄至你的 Email<br>解卦訊息將於 48 小時內寄出,請留意收件匣與垃圾郵件</div>
+    <button class="btn" id="btn-again" style="display:none">再問一卦</button>
   </section>
 
   <footer>命運瞄一眼 @sneakpeek_iyd</footer>
@@ -261,7 +261,7 @@
 <script>
 /* ══════════ 設定 ══════════ */
 /* 部署好 Apps Script Web App 後,把網址貼在這裡。留空 = 示範模式(僅提供複製) */
-const WEBHOOK_URL = "";
+const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwDKF7DRbwhyqrAqmz3j6DOro6_NAZ-jv8bh-8muJLqeyBW9RO-I2qmHxNfQuNIpmfG1g/exec";
 
 /* ══════════ 卦名資料(上卦→下卦) ══════════ */
 const TRI = {"111":"乾","110":"兌","101":"離","100":"震","011":"巽","010":"坎","001":"艮","000":"坤"};
@@ -653,7 +653,7 @@ $('btn-send').onclick = async () => {
         summary: summaryText()
       })
     });
-    $('btn-send').textContent = "已送出";
+    $('btn-send').textContent = "已收到你的提問";
     $('done-msg').style.display='block';
     $('btn-again').style.display='block';
   }catch(e){
